@@ -27,7 +27,7 @@ That's it. From here you can add any shortcode to any post or page.
 [bynli-modal label="Read more" title="Welcome" body="Thanks for stopping by."]
 [bynli-confirm label="Sign out" message="Sign out now?" href="/logout"]
 [bynli-toast message="Welcome back!" kind="success"]
-[bynli-widget team="your-team"]
+[bynli-widget key="bapi_pk_..." mode="float"]
 ```
 
 The `bynli.js` loader only enqueues on pages that actually use a shortcode — empty pages stay untouched.

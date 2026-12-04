@@ -21,7 +21,8 @@ if (!defined('ABSPATH')) { exit; }
  *   [bynli-toast message="..." kind="success"]
  *                                         Fires a toast on page load
  *
- *   [bynli-widget team="acme"]            Floating Bynefit widget bubble
+ *   [bynli-widget key="bapi_pk_..." mode="float" position="bottom-right"]
+ *                                         Bynefit widget (needs a browser key from Dashboard > Embeds)
  *
  *   [bynli-events team="acme" limit="5" style="cards"]
  *                                         Read-only upcoming events for a team
@@ -54,7 +55,7 @@ class Bynli_Connect_Shortcodes {
 
     public static function widget_url(): string
     {
-        return rtrim(Bynli_Connect_Settings::api_base(), '/') . '/widget.js';
+        return rtrim(Bynli_Connect_Settings::api_base(), '/') . '/widget.v2.js';
     }
 
     private static $loader_needed = false;
@@ -182,28 +183,72 @@ class Bynli_Connect_Shortcodes {
         return '<span aria-hidden="true" hidden' . $attrs . '></span>';
     }
 
-    // ── Widget (floating bubble) ────────────────────────────────────
+    // ── Widget ──────────────────────────────────────────────────────
+    private static $widget_seq = 0;
+
     public function render_widget($atts = []): string {
         $a = shortcode_atts([
+            'key'      => '',
             'team'     => '',
+            'mode'     => 'float',
             'position' => '',
+            'target'   => '',
+            'accent'   => '',
+            'theme'    => '',
+            'locale'   => '',
+            'category' => '',
+            'limit'    => '',
             'label'    => '',
         ], (array) $atts, 'bynli-widget');
 
-        if (!preg_match('/^[a-z0-9\-]{3,100}$/', (string) $a['team'])) {
-            return '<!-- bynli-widget: bad or missing team slug -->';
+        $key = trim((string) $a['key']);
+        if (!preg_match('/^bapi_pk_[A-Za-z0-9_]{8,128}\z/', $key)) {
+            $note = '<!-- bynli-widget: a browser key (bapi_pk_) is required -->';
+            if (current_user_can('manage_options')) {
+                $note .= '<p class="bcn-widget-notice">Bynefit widget: add key="bapi_pk_..." to the shortcode. Create a browser key in Bynefit under Dashboard &gt; Embeds. Only administrators see this message.</p>';
+            }
+            return $note;
         }
 
-        // The legacy widget.js loads independently — it is NOT the same
-        // file as bynli.js. We do not flag self::$loader_needed here
-        // because this widget brings its own loader.
+        $mode = strtolower((string) $a['mode']);
+        if (!in_array($mode, ['float', 'inline', 'resources'], true)) {
+            $mode = 'float';
+        }
+
+        $html   = '';
+        $target = trim((string) $a['target']);
+        if (!preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}\z/', $target)) {
+            $target = '';
+        }
+        if ($mode !== 'float' && $target === '') {
+            self::$widget_seq++;
+            $target = 'bynli-widget-' . self::$widget_seq;
+            $html  .= '<div id="' . esc_attr($target) . '"></div>';
+        }
+
         $attrs  = ' src="' . esc_url(self::widget_url()) . '"';
-        $attrs .= ' data-team="' . esc_attr($a['team']) . '"';
-        if ($a['position'] !== '') $attrs .= ' data-position="' . esc_attr($a['position']) . '"';
-        if ($a['label']    !== '') $attrs .= ' data-label="'    . esc_attr($a['label'])    . '"';
+        $attrs .= ' data-key="' . esc_attr($key) . '"';
+        $attrs .= ' data-mode="' . esc_attr($mode) . '"';
+        if ($mode !== 'float') {
+            $attrs .= ' data-target="' . esc_attr($target) . '"';
+        }
+        $optional = [
+            'position' => '/^[a-z]+(-[a-z]+)?\z/',
+            'accent'   => '/^#[0-9A-Fa-f]{3,8}\z/',
+            'theme'    => '/^(light|dark)\z/',
+            'locale'   => '/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?\z/',
+            'category' => '/^[A-Za-z0-9 _-]{1,40}\z/',
+            'limit'    => '/^[0-9]{1,2}\z/',
+        ];
+        foreach ($optional as $name => $re) {
+            $v = trim((string) $a[$name]);
+            if ($v !== '' && preg_match($re, $v)) {
+                $attrs .= ' data-' . $name . '="' . esc_attr($v) . '"';
+            }
+        }
         $attrs .= ' async';
 
-        return '<script' . $attrs . '></script>';
+        return $html . '<script' . $attrs . '></script>';
     }
 
     // ── Events ─────────────────────────────────────────────────────
