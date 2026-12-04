@@ -970,12 +970,15 @@ class Bynli_Connect_Settings {
             ],
             'bynli-widget' => [
                 'label' => 'Widget', 'preview' => 'widget',
-                'desc'  => 'Floating Bynefit bubble (loads its own script).',
-                'code'  => '[bynli-widget team="your-team"]',
+                'desc'  => 'Bynefit widget (loads its own script). Needs a browser key from Dashboard > Embeds.',
+                'code'  => '[bynli-widget key="bapi_pk_..."]',
                 'attrs' => [
-                    ['team', 'Team slug — required', '—'],
-                    ['position', 'Corner placement', '—'],
-                    ['label', 'Bubble label', '—'],
+                    ['key', 'Browser key (bapi_pk_) — required', '—'],
+                    ['mode', 'float · inline · resources', 'float'],
+                    ['position', 'Corner placement (float)', 'bottom-right'],
+                    ['accent', 'Accent color, e.g. #1d8a4e', '—'],
+                    ['theme', 'light · dark (resources)', 'light'],
+                    ['locale', 'Language code, e.g. en', '—'],
                 ],
             ],
         ];
