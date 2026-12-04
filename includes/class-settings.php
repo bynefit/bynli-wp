@@ -977,8 +977,11 @@ class Bynli_Connect_Settings {
                     ['mode', 'float · inline · resources', 'float'],
                     ['position', 'Corner placement (float)', 'bottom-right'],
                     ['accent', 'Accent color, e.g. #1d8a4e', '—'],
+                    ['target', 'Element id to mount into (inline, resources); one is created if omitted', '—'],
                     ['theme', 'light · dark (resources)', 'light'],
                     ['locale', 'Language code, e.g. en', '—'],
+                    ['category', 'Category filter (resources)', '—'],
+                    ['limit', 'Number of items, 1–99 (resources)', '12'],
                 ],
             ],
         ];

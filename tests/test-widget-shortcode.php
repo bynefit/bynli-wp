@@ -55,3 +55,18 @@ t_true(strpos($out, '<div') === false && strpos($out, 'data-target="my-box"') !=
 
 $out = $ws->render_widget(['key' => $key, 'mode' => 'bogus']);
 t_true(strpos($out, 'data-mode="float"') !== false, 'unknown mode falls back to float');
+
+foreach (["my\nbox", "my-box\n\nx", "1bad", "a b", str_repeat('a', 65)] as $bad_target) {
+    $out = $ws->render_widget(['key' => $key, 'mode' => 'inline', 'target' => $bad_target]);
+    t_true(strpos($out, 'data-target="bynli-widget-') !== false && strpos($out, "\n") === false, 'invalid target replaced: ' . json_encode($bad_target));
+}
+$out = $ws->render_widget(['key' => $key, 'mode' => 'inline', 'target' => "  my-box \n"]);
+t_true(strpos($out, 'data-target="my-box"') !== false && strpos($out, '<div') === false, 'target trimmed');
+
+$out = $ws->render_widget(['key' => $key . "\n"]);
+t_true(strpos($out, 'data-key="' . $key . '"') !== false, 'key trimmed');
+foreach (['position' => "bottom-left\n", 'accent' => "#fff\n", 'theme' => "dark\n", 'locale' => "en\n", 'category' => "food\n", 'limit' => "12\n"] as $name => $val) {
+    $out = $ws->render_widget(['key' => $key, $name => $val]);
+    $v = trim($val);
+    t_true(strpos($out, 'data-' . $name . '="' . $v . '"') !== false && strpos($out, "\n") === false, 'trailing newline handled for ' . $name);
+}

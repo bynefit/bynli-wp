@@ -202,7 +202,7 @@ class Bynli_Connect_Shortcodes {
         ], (array) $atts, 'bynli-widget');
 
         $key = trim((string) $a['key']);
-        if (!preg_match('/^bapi_pk_[A-Za-z0-9_]{8,128}$/', $key)) {
+        if (!preg_match('/^bapi_pk_[A-Za-z0-9_]{8,128}\z/', $key)) {
             $note = '<!-- bynli-widget: a browser key (bapi_pk_) is required -->';
             if (current_user_can('manage_options')) {
                 $note .= '<p class="bcn-widget-notice">Bynefit widget: add key="bapi_pk_..." to the shortcode. Create a browser key in Bynefit under Dashboard &gt; Embeds. Only administrators see this message.</p>';
@@ -216,8 +216,8 @@ class Bynli_Connect_Shortcodes {
         }
 
         $html   = '';
-        $target = (string) $a['target'];
-        if (!preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}$/', $target)) {
+        $target = trim((string) $a['target']);
+        if (!preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,63}\z/', $target)) {
             $target = '';
         }
         if ($mode !== 'float' && $target === '') {
@@ -233,12 +233,12 @@ class Bynli_Connect_Shortcodes {
             $attrs .= ' data-target="' . esc_attr($target) . '"';
         }
         $optional = [
-            'position' => '/^[a-z]+(-[a-z]+)?$/',
-            'accent'   => '/^#[0-9A-Fa-f]{3,8}$/',
-            'theme'    => '/^(light|dark)$/',
-            'locale'   => '/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?$/',
-            'category' => '/^[A-Za-z0-9 _-]{1,40}$/',
-            'limit'    => '/^[0-9]{1,2}$/',
+            'position' => '/^[a-z]+(-[a-z]+)?\z/',
+            'accent'   => '/^#[0-9A-Fa-f]{3,8}\z/',
+            'theme'    => '/^(light|dark)\z/',
+            'locale'   => '/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})?\z/',
+            'category' => '/^[A-Za-z0-9 _-]{1,40}\z/',
+            'limit'    => '/^[0-9]{1,2}\z/',
         ];
         foreach ($optional as $name => $re) {
             $v = trim((string) $a[$name]);
