@@ -139,7 +139,7 @@ Open a ticket from **Settings → Bynefit Tickets → Open new ticket**. It land
 == Upgrade Notice ==
 
 = 0.31.0 =
-Adds a Hero block, a calmer Bynefit Connect screen, a support form that sends once, and safer error messages. If you are coming from 0.27.0 or earlier, this update also includes everything in 0.28.0 to 0.30.0, notably the corrected [bynli-widget] shortcode, which now needs a browser key.
+Adds a Hero block and a support form that sends once. A call-to-action with over two buttons is now refused at publish, not trimmed. From 0.27.0 or earlier you also get 0.28.0 to 0.30.0, including [bynli-widget], which now needs a browser key.
 
 = 0.23.1 =
 Cosmetic only — the Bynefit mark replaces a stand-in glyph in the admin topbar, on the Coming soon holding page, and in the client portal. Nothing about how your site publishes or behaves changes. Coming from 0.22.x? 0.23.0 is in this update too, and it can refuse a layout that publishes today — most often a block spanning more columns than its section has. Open View version details for the full list.
@@ -150,12 +150,13 @@ Some designs that publish today will be refused after this update. Publishing no
 == Changelog ==
 
 = 0.31.0 =
-* **Includes everything from 0.28.0, 0.29.0 and 0.30.0.** Those versions were prepared but not delivered to sites, so if your site is on 0.27.0 or earlier, this one update brings you all of them. Their entries are below. One of them changes how an existing shortcode works: `[bynli-widget]` now needs a browser key (see 0.30.0).
+* **Includes everything from 0.28.0, 0.29.0 and 0.30.0.** Those versions were not sent to sites as updates of their own, so if your site is on 0.27.0 or earlier, this one update brings you all of them. Their entries are below. One of them changes how an existing shortcode works: `[bynli-widget]` now needs a browser key (see 0.30.0).
 * **Added:** A Bynefit Hero block for pages published from Bynefit Sites: a heading with an optional eyebrow line, supporting text and up to two buttons, over an optional background image or video. Text stays readable over the picture.
-* **Improved:** The Bynefit Connect screens in your dashboard are easier on the eye and on touch screens. Buttons, checkboxes and links are at least 44px tall, and a site that has just connected gets a short welcome with the next step.
-* **Fixed:** The support form in the client portal sends one ticket at a time. Clicking Send twice, or sending again while the first send is still working, no longer opens two tickets, and a send that hangs now stops with a message instead of waiting forever.
+* **Improved:** The Bynefit Connect screens in your dashboard are easier on the eye and on touch screens. On phones, tablets and touch screens, buttons, checkboxes and links are at least 44px tall, and a site that has just connected gets a short welcome with the next step.
+* **Fixed:** Support tickets send one at a time, from the client portal and from Open new ticket in your dashboard. Clicking Send twice no longer opens two tickets: a second click while the first is still sending is asked to wait, and the same message sent again within a minute is treated as already sent. A send that hangs now stops with a message instead of waiting forever.
 * **Improved:** Safer error messages. When a support ticket cannot be sent, the message tells you what to do next and no longer shows technical detail.
-* **Fixed:** Pages, menus and products that Bynefit creates for your site now open at their own address straight away, without a trip to Settings, Permalinks.
+* **Fixed:** Pages, products and product categories that Bynefit creates for your site now open at their own address on the next page load, without a trip to Settings, Permalinks.
+* **Changed:** A call-to-action block with more than two buttons, or a button style other than primary or secondary, is now refused when you publish from Bynefit, instead of being quietly trimmed to two buttons or switched to a different style. Nothing already published changes; you will see it the next time you save that page.
 * **Improved:** Old markers left behind by products you removed are now cleared away once a day, and removed when you delete the plugin.
 
 = 0.30.0 =
