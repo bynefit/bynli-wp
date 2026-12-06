@@ -4,7 +4,7 @@ Tags:              bynefit, tickets, support, shortcodes, integration
 Requires at least: 6.1
 Tested up to:      6.6
 Requires PHP:      7.4
-Stable tag:        0.30.0
+Stable tag:        0.31.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,6 +138,9 @@ Open a ticket from **Settings → Bynefit Tickets → Open new ticket**. It land
 
 == Upgrade Notice ==
 
+= 0.31.0 =
+Adds a Hero block, a calmer Bynefit Connect screen, a support form that sends once, and safer error messages. If you are coming from 0.27.0 or earlier, this update also includes everything in 0.28.0 to 0.30.0, notably the corrected [bynli-widget] shortcode, which now needs a browser key.
+
 = 0.23.1 =
 Cosmetic only — the Bynefit mark replaces a stand-in glyph in the admin topbar, on the Coming soon holding page, and in the client portal. Nothing about how your site publishes or behaves changes. Coming from 0.22.x? 0.23.0 is in this update too, and it can refuse a layout that publishes today — most often a block spanning more columns than its section has. Open View version details for the full list.
 
@@ -145,6 +148,15 @@ Cosmetic only — the Bynefit mark replaces a stand-in glyph in the admin topbar
 Some designs that publish today will be refused after this update. Publishing now checks icon size, alignment, embed ratio, events limit, overlay opacity, gallery gap, gallery columns and block position, and refuses values it used to accept and then quietly change. Most likely to affect you: a block set to span more columns than its section has. Nothing already published changes — you will see this the next time you save that page.
 
 == Changelog ==
+
+= 0.31.0 =
+* **Includes everything from 0.28.0, 0.29.0 and 0.30.0.** Those versions were prepared but not delivered to sites, so if your site is on 0.27.0 or earlier, this one update brings you all of them. Their entries are below. One of them changes how an existing shortcode works: `[bynli-widget]` now needs a browser key (see 0.30.0).
+* **Added:** A Bynefit Hero block for pages published from Bynefit Sites: a heading with an optional eyebrow line, supporting text and up to two buttons, over an optional background image or video. Text stays readable over the picture.
+* **Improved:** The Bynefit Connect screens in your dashboard are easier on the eye and on touch screens. Buttons, checkboxes and links are at least 44px tall, and a site that has just connected gets a short welcome with the next step.
+* **Fixed:** The support form in the client portal sends one ticket at a time. Clicking Send twice, or sending again while the first send is still working, no longer opens two tickets, and a send that hangs now stops with a message instead of waiting forever.
+* **Improved:** Safer error messages. When a support ticket cannot be sent, the message tells you what to do next and no longer shows technical detail.
+* **Fixed:** Pages, menus and products that Bynefit creates for your site now open at their own address straight away, without a trip to Settings, Permalinks.
+* **Improved:** Old markers left behind by products you removed are now cleared away once a day, and removed when you delete the plugin.
 
 = 0.30.0 =
 * **Fixed:** The `[bynli-widget]` shortcode now loads Bynefit's current widget and takes a browser key, `[bynli-widget key="bapi_pk_..."]`. The old script it pointed at needed a key the shortcode never sent, so the widget did not appear. Create a browser key in Bynefit under Dashboard > Embeds. Without one the shortcode renders nothing, and administrators see a short notice. New options: `mode`, `target`, `accent`, `theme`, `locale`, `category`, `limit`; `team` and `label` are ignored.
