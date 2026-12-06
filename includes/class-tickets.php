@@ -7,6 +7,7 @@ class Bynli_Connect_Tickets {
     const NONCE_REPLY     = 'bynli_connect_ticket_reply';
     const NONCE_RESOLVE   = 'bynli_connect_ticket_resolve';
     const NONCE_NEW       = 'bynli_connect_ticket_new';
+    const SEND_LOCK_TTL   = 120;
 
     public function __construct() {
         add_action('admin_menu',                           [$this, 'register_menu'], 11);
@@ -127,6 +128,19 @@ class Bynli_Connect_Tickets {
         ]);
     }
 
+    private static function take_send_lock(string $name): bool {
+        global $wpdb;
+        $now = time();
+        $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s AND CAST(option_value AS UNSIGNED) < %d", $name, $now - self::SEND_LOCK_TTL));
+        $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, (string) $now));
+        return (int) $wpdb->rows_affected === 1;
+    }
+
+    private static function release_send_lock(string $name): void {
+        global $wpdb;
+        $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s", $name));
+    }
+
     public static function open_ticket(array $payload): array {
         $hash = md5((string) wp_json_encode([get_current_user_id(), $payload['subject'] ?? '', $payload['body'] ?? '']));
         $seen = 'bynli_connect_tk_' . $hash;
@@ -134,18 +148,14 @@ class Bynli_Connect_Tickets {
 
         $ref = get_transient($seen);
         if (is_string($ref) && $ref !== '') {
-            return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
+            return ['ok' => true, 'status' => 200, 'ref' => $ref === 'sent' ? '' : $ref, 'message' => ''];
         }
-        if (!add_option($lock, (string) time(), '', 'no')) {
-            if (time() - (int) get_option($lock, 0) < 120) {
-                return ['ok' => false, 'status' => 409, 'ref' => '', 'message' => __('Your message is still being sent. Please wait a moment.', 'bynli-connect')];
-            }
-            delete_option($lock);
-            add_option($lock, (string) time(), '', 'no');
+        if (!self::take_send_lock($lock)) {
+            return ['ok' => false, 'status' => 409, 'ref' => '', 'message' => __('Your message is still being sent. Please wait a moment.', 'bynli-connect')];
         }
 
         $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
-        delete_option($lock);
+        self::release_send_lock($lock);
 
         if (empty($res['ok'])) {
             error_log('[bynli-connect] ticket send failed: ' . (string) ($res['error'] ?? 'unknown') . ' ' . (string) ($res['message'] ?? ''));

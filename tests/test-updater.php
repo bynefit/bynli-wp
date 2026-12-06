@@ -57,7 +57,7 @@ if (!function_exists('get_transient')) {
     }
     function get_option($k, $d = false)
     {
-        return array_key_exists($k, $GLOBALS['t_opts'] ?? []) ? $GLOBALS['t_opts'][$k] : $d;
+        return $d;
     }
     function get_current_blog_id()
     {
