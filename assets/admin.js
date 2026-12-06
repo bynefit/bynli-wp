@@ -791,6 +791,8 @@
             const category = (catEl && catEl.value) || 'general';
             if (subject.length < 3) { setNote(statusEl, 'is-err', 'dashicons-warning', 'Add a short subject first.'); return; }
             if (!body) { setNote(statusEl, 'is-err', 'dashicons-warning', 'Add a message first.'); return; }
+            if (sendBtn.disabled) return;
+            sendBtn.disabled = true;
             setNote(statusEl, 'is-run', 'dashicons-update bcn-spin', 'Sending…');
             const params = new URLSearchParams();
             params.set('action', 'bynli_connect_portal_support');
@@ -807,6 +809,7 @@
                 });
                 data = await res.json();
             } catch (e) { data = { success: false, data: { message: 'Network error.' } }; }
+            sendBtn.disabled = false;
             if (data && data.success) {
                 if (subjectEl) subjectEl.value = '';
                 if (bodyEl) bodyEl.value = '';
