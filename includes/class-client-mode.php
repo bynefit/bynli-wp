@@ -916,13 +916,9 @@ class Bynli_Connect_Client_Mode {
             if (!empty($u->display_name)) $payload['wp_user_name']  = (string) $u->display_name;
         }
 
-        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
-        if (empty($res['ok'])) {
-            $status = (is_int($res['status'] ?? null) && $res['status'] >= 400 && $res['status'] < 600)
-                ? (int) $res['status'] : 502;
-            wp_send_json_error([
-                'message' => (string) ($res['message'] ?? 'Could not send your message. Please try again.'),
-            ], $status);
+        $res = Bynli_Connect_Tickets::open_ticket($payload);
+        if (!$res['ok']) {
+            wp_send_json_error(['message' => $res['message']], $res['status']);
         }
         wp_send_json_success(['message' => 'Sent — the Bynefit team will get back to you by email.']);
     }

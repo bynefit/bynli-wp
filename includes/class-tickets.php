@@ -140,6 +140,33 @@ class Bynli_Connect_Tickets {
      * just created a resource, take them there" exception to the no-
      * redirect-after-POST rule.
      */
+    public static function open_ticket(array $payload): array {
+        $user = get_current_user_id();
+        $key  = 'bynli_connect_tk_' . md5($user . '|' . ($payload['subject'] ?? '') . '|' . ($payload['body'] ?? ''));
+        if (get_transient($key) !== false) {
+            return ['ok' => true, 'status' => 200, 'ref' => (string) get_transient($key), 'message' => ''];
+        }
+        set_transient($key, '', 60);
+
+        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
+        if (empty($res['ok'])) {
+            delete_transient($key);
+            error_log('[bynli-connect] ticket send failed: ' . (string) ($res['error'] ?? 'unknown') . ' ' . (string) ($res['message'] ?? ''));
+            $http = is_int($res['status'] ?? null) ? (int) $res['status'] : 0;
+            if ($http === 429) {
+                return ['ok' => false, 'status' => 429, 'ref' => '', 'message' => __('You have sent several messages today. Please try again tomorrow.', 'bynli-connect')];
+            }
+            if (($res['error'] ?? '') === 'no_key') {
+                return ['ok' => false, 'status' => 400, 'ref' => '', 'message' => __('This site is not connected to Bynefit yet. Ask your site administrator to finish setup.', 'bynli-connect')];
+            }
+            return ['ok' => false, 'status' => $http >= 400 && $http < 500 ? $http : 502, 'ref' => '', 'message' => __('We could not send your message. Please try again in a moment.', 'bynli-connect')];
+        }
+
+        $ref = (string) ($res['data']['ticket_ref'] ?? '');
+        set_transient($key, $ref, 60);
+        return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
+    }
+
     public function handle_new(): void {
         if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('You do not have permission to open tickets.', 'bynli-connect')], 403);
@@ -179,18 +206,13 @@ class Bynli_Connect_Tickets {
             if (!empty($wp_user->display_name)) $payload['wp_user_name']  = (string)$wp_user->display_name;
         }
 
-        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
+        $res = self::open_ticket($payload);
 
         if (!$res['ok']) {
-            $status = is_int($res['status'] ?? null) && $res['status'] >= 400 && $res['status'] < 600
-                ? (int)$res['status']
-                : 502;
-            wp_send_json_error([
-                'message' => (string)($res['message'] ?? __('Could not open the ticket.', 'bynli-connect')),
-            ], $status);
+            wp_send_json_error(['message' => $res['message']], $res['status']);
         }
 
-        $ref = (string)($res['data']['ticket_ref'] ?? '');
+        $ref = $res['ref'];
         $detail_url = $ref !== '' && preg_match('/^[A-Za-z0-9_-]{3,64}$/', $ref)
             ? self::console_url(['ticket_ref' => $ref, 'result' => 'opened'])
             : self::console_url(['result' => 'opened']);
