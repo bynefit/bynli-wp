@@ -127,6 +127,43 @@ class Bynli_Connect_Tickets {
         ]);
     }
 
+    public static function open_ticket(array $payload): array {
+        $hash = md5((string) wp_json_encode([get_current_user_id(), $payload['subject'] ?? '', $payload['body'] ?? '']));
+        $seen = 'bynli_connect_tk_' . $hash;
+        $lock = 'bynli_connect_tl_' . $hash;
+
+        $ref = get_transient($seen);
+        if (is_string($ref) && $ref !== '') {
+            return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
+        }
+        if (!add_option($lock, (string) time(), '', 'no')) {
+            if (time() - (int) get_option($lock, 0) < 120) {
+                return ['ok' => false, 'status' => 409, 'ref' => '', 'message' => __('Your message is still being sent. Please wait a moment.', 'bynli-connect')];
+            }
+            delete_option($lock);
+            add_option($lock, (string) time(), '', 'no');
+        }
+
+        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
+        delete_option($lock);
+
+        if (empty($res['ok'])) {
+            error_log('[bynli-connect] ticket send failed: ' . (string) ($res['error'] ?? 'unknown') . ' ' . (string) ($res['message'] ?? ''));
+            $http = is_int($res['status'] ?? null) ? (int) $res['status'] : 0;
+            if ($http === 429) {
+                return ['ok' => false, 'status' => 429, 'ref' => '', 'message' => __('You have sent several messages today. Please try again tomorrow.', 'bynli-connect')];
+            }
+            if (($res['error'] ?? '') === 'no_key') {
+                return ['ok' => false, 'status' => 400, 'ref' => '', 'message' => __('This site is not connected to Bynefit yet. Ask your site administrator to finish setup.', 'bynli-connect')];
+            }
+            return ['ok' => false, 'status' => $http >= 400 && $http < 500 ? $http : 502, 'ref' => '', 'message' => __('We could not send your message. Please try again in a moment.', 'bynli-connect')];
+        }
+
+        $ref = (string) ($res['data']['ticket_ref'] ?? '');
+        set_transient($seen, $ref !== '' ? $ref : 'sent', 60);
+        return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
+    }
+
     /**
      * AJAX handler — open a new ticket from wp-admin (v0.7).
      *
@@ -140,33 +177,6 @@ class Bynli_Connect_Tickets {
      * just created a resource, take them there" exception to the no-
      * redirect-after-POST rule.
      */
-    public static function open_ticket(array $payload): array {
-        $user = get_current_user_id();
-        $key  = 'bynli_connect_tk_' . md5($user . '|' . ($payload['subject'] ?? '') . '|' . ($payload['body'] ?? ''));
-        if (get_transient($key) !== false) {
-            return ['ok' => true, 'status' => 200, 'ref' => (string) get_transient($key), 'message' => ''];
-        }
-        set_transient($key, '', 60);
-
-        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
-        if (empty($res['ok'])) {
-            delete_transient($key);
-            error_log('[bynli-connect] ticket send failed: ' . (string) ($res['error'] ?? 'unknown') . ' ' . (string) ($res['message'] ?? ''));
-            $http = is_int($res['status'] ?? null) ? (int) $res['status'] : 0;
-            if ($http === 429) {
-                return ['ok' => false, 'status' => 429, 'ref' => '', 'message' => __('You have sent several messages today. Please try again tomorrow.', 'bynli-connect')];
-            }
-            if (($res['error'] ?? '') === 'no_key') {
-                return ['ok' => false, 'status' => 400, 'ref' => '', 'message' => __('This site is not connected to Bynefit yet. Ask your site administrator to finish setup.', 'bynli-connect')];
-            }
-            return ['ok' => false, 'status' => $http >= 400 && $http < 500 ? $http : 502, 'ref' => '', 'message' => __('We could not send your message. Please try again in a moment.', 'bynli-connect')];
-        }
-
-        $ref = (string) ($res['data']['ticket_ref'] ?? '');
-        set_transient($key, $ref, 60);
-        return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
-    }
-
     public function handle_new(): void {
         if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('You do not have permission to open tickets.', 'bynli-connect')], 403);
