@@ -812,11 +812,16 @@
                     signal: ctl.signal,
                 });
                 data = await res.json();
-            } catch (e) { data = { success: false, data: { message: 'This is taking too long. Check your connection and try again.' } }; }
+            } catch (e) {
+                const slow = e && e.name === 'AbortError';
+                data = { success: false, data: { message: slow ? 'This is taking too long. Check your connection and try again.' : 'Could not send your message. Check your connection and try again.' } };
+            }
             clearTimeout(timer);
             sendBtn.removeAttribute('aria-busy');
             sendBtn.disabled = false;
-            try { sendBtn.focus({ preventScroll: true }); } catch (e) { sendBtn.focus(); }
+            if (!document.activeElement || document.activeElement === document.body) {
+                try { sendBtn.focus({ preventScroll: true }); } catch (e) { sendBtn.focus(); }
+            }
             if (data && data.success) {
                 if (subjectEl) subjectEl.value = '';
                 if (bodyEl) bodyEl.value = '';
