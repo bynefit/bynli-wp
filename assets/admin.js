@@ -793,6 +793,7 @@
             if (!body) { setNote(statusEl, 'is-err', 'dashicons-warning', 'Add a message first.'); return; }
             if (sendBtn.disabled) return;
             sendBtn.disabled = true;
+            sendBtn.setAttribute('aria-busy', 'true');
             setNote(statusEl, 'is-run', 'dashicons-update bcn-spin', 'Sending…');
             const params = new URLSearchParams();
             params.set('action', 'bynli_connect_portal_support');
@@ -801,15 +802,21 @@
             params.set('category', category);
             params.set('body', body);
             let data;
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 30000);
             try {
                 const res = await fetch(cfg.ajaxUrl, {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: params.toString(),
+                    signal: ctl.signal,
                 });
                 data = await res.json();
-            } catch (e) { data = { success: false, data: { message: 'Network error.' } }; }
+            } catch (e) { data = { success: false, data: { message: 'This is taking too long. Check your connection and try again.' } }; }
+            clearTimeout(timer);
+            sendBtn.removeAttribute('aria-busy');
             sendBtn.disabled = false;
+            try { sendBtn.focus({ preventScroll: true }); } catch (e) { sendBtn.focus(); }
             if (data && data.success) {
                 if (subjectEl) subjectEl.value = '';
                 if (bodyEl) bodyEl.value = '';
