@@ -141,7 +141,7 @@ class Bynli_Connect_Tickets {
         $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s", $name));
     }
 
-    public static function open_ticket(array $payload): array {
+    public static function open_ticket(array $payload, ?callable $send = null): array {
         $hash = md5((string) wp_json_encode([get_current_user_id(), $payload['subject'] ?? '', $payload['body'] ?? '']));
         $seen = 'bynli_connect_tk_' . $hash;
         $lock = 'bynli_connect_tl_' . $hash;
@@ -154,10 +154,10 @@ class Bynli_Connect_Tickets {
             return ['ok' => false, 'status' => 409, 'ref' => '', 'message' => __('Your message is still being sent. Please wait a moment.', 'bynli-connect')];
         }
 
-        $res = Bynli_Connect_Api::post('/api/site-host/tickets', $payload);
-        self::release_send_lock($lock);
+        $res = ($send ?? [Bynli_Connect_Api::class, 'post'])('/api/site-host/tickets', $payload);
 
         if (empty($res['ok'])) {
+            self::release_send_lock($lock);
             error_log('[bynli-connect] ticket send failed: ' . (string) ($res['error'] ?? 'unknown') . ' ' . (string) ($res['message'] ?? ''));
             $http = is_int($res['status'] ?? null) ? (int) $res['status'] : 0;
             if ($http === 429) {
@@ -171,6 +171,7 @@ class Bynli_Connect_Tickets {
 
         $ref = (string) ($res['data']['ticket_ref'] ?? '');
         set_transient($seen, $ref !== '' ? $ref : 'sent', 60);
+        self::release_send_lock($lock);
         return ['ok' => true, 'status' => 200, 'ref' => $ref, 'message' => ''];
     }
 

@@ -50,6 +50,9 @@ class Zz_Fake_Wpdb
     {
         $name = $q['args'][0];
         if (strpos($q['sql'], 'DELETE FROM') === 0) {
+            if (strpos($q['sql'], 'CAST') === false) {
+                $GLOBALS['zz_events'][] = empty($GLOBALS['t_transients']) ? 'released-before-remembered' : 'released-after-remembered';
+            }
             $stale = isset($q['args'][1]);
             if (isset($this->locks[$name]) && (!$stale || $this->locks[$name] < $q['args'][1])) {
                 unset($this->locks[$name]);
@@ -95,4 +98,11 @@ $GLOBALS['t_transients']['bynli_connect_tk_' . md5(wp_json_encode([7, 'Help', 'P
 $r = Bynli_Connect_Tickets::open_ticket($payload);
 t_eq([$r['ok'], $r['ref']], [true, ''], 'ticket open: a send that returned no reference never hands out a made-up one');
 $GLOBALS['t_transients'] = [];
+$GLOBALS['zz_events'] = [];
+$sent = 0;
+$ok = function ($path, $body) use (&$sent) { $sent++; return ['ok' => true, 'status' => 200, 'data' => ['ok' => true, 'ticket_ref' => 'T-9']]; };
+$r = Bynli_Connect_Tickets::open_ticket(['subject' => 'Fresh', 'body' => 'Brand new'], $ok);
+t_eq([$r['ok'], $r['ref'], $GLOBALS['zz_events']], [true, 'T-9', ['released-after-remembered']], 'ticket open: the sent ticket is remembered before the lock is released');
+$r = Bynli_Connect_Tickets::open_ticket(['subject' => 'Fresh', 'body' => 'Brand new'], $ok);
+t_eq([$r['ref'], $sent], ['T-9', 1], 'ticket open: a repeat right after a success is answered without a second send');
 unset($GLOBALS['wpdb']);
