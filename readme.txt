@@ -4,7 +4,7 @@ Tags:              bynefit, tickets, support, shortcodes, integration
 Requires at least: 6.1
 Tested up to:      6.6
 Requires PHP:      7.4
-Stable tag:        0.31.0
+Stable tag:        0.32.0
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,6 +138,9 @@ Open a ticket from **Settings → Bynefit Tickets → Open new ticket**. It land
 
 == Upgrade Notice ==
 
+= 0.32.0 =
+A `[bynli-widget]` that has no browser key in its shortcode now gets one from Bynefit automatically, so widgets keep working after the update. The first page view after updating may still show no widget; reload once.
+
 = 0.31.0 =
 Adds a Hero block and a support form that sends once. A call-to-action with over two buttons is now refused at publish, not trimmed. From 0.27.0 or earlier you also get 0.28.0 to 0.30.0, including [bynli-widget], which now needs a browser key.
 
@@ -148,6 +151,11 @@ Cosmetic only — the Bynefit mark replaces a stand-in glyph in the admin topbar
 Some designs that publish today will be refused after this update. Publishing now checks icon size, alignment, embed ratio, events limit, overlay opacity, gallery gap, gallery columns and block position, and refuses values it used to accept and then quietly change. Most likely to affect you: a block set to span more columns than its section has. Nothing already published changes — you will see this the next time you save that page.
 
 == Changelog ==
+
+= 0.32.0 =
+* **Fixed:** `[bynli-widget]` shortcodes written before 0.30.0 have no browser key and stopped showing. The plugin now asks Bynefit for a key for your site, stores it, and uses it when a shortcode has none. A key you put in the shortcode still wins. Cached pages are cleared when the key arrives on WP Rocket, LiteSpeed, W3 Total Cache and WP Super Cache; on other caches, clear the cache once. Sites not yet connected to Bynefit still need to connect first (#310)
+* **Improved:** For administrators, the widget notice now says when a key is being created and offers a Create a new browser key link (#310)
+* **Improved:** Disconnecting now removes the stored browser key, and deleting the plugin also removes it and the saved beacon key (#310)
 
 = 0.31.0 =
 * **Includes everything from 0.28.0, 0.29.0 and 0.30.0.** Those versions were not sent to sites as updates of their own, so if your site is on 0.27.0 or earlier, this one update brings you all of them. Their entries are below. One of them changes how an existing shortcode works: `[bynli-widget]` now needs a browser key (see 0.30.0).
