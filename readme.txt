@@ -320,8 +320,8 @@ Some designs that publish today will be refused after this update. Publishing no
 * **Fix:** The "Open on Bynli" button on the ticket detail view now opens the Bynli support center landing instead of an unrelated form route. A direct deep-link to the specific ticket is coming once the server exposes it.
 
 = 0.7.0 =
-* **New:** Open a support ticket from WordPress. The **Bynli Tickets** page has an "Open new ticket" panel (subject + category + message); submissions are site-attributed and immediately visible to Bynli staff. No more bouncing to bynli.com to file a ticket.
-* Categories supported from WordPress: Technical, Billing, Account, General. Payment + dispute tickets still need to be opened from bynli.com (they require a transaction reference).
+* **New:** Open a support ticket from WordPress. The **Bynli Tickets** page has an "Open new ticket" panel (subject + category + message); submissions are site-attributed and immediately visible to Bynli staff. No more bouncing to bynefit.com to file a ticket.
+* Categories supported from WordPress: Technical, Billing, Account, General. Payment + dispute tickets still need to be opened from bynefit.com (they require a transaction reference).
 * The form names the WordPress user the ticket will be filed as, with the email Bynli staff will reply to.
 * Submission is AJAX — validation errors render inline; on success the new ticket's detail view opens automatically.
 
