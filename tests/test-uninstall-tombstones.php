@@ -7,7 +7,14 @@ $GLOBALS['un_options'] = [
     'blogname'                  => 'Site',
 ];
 
-foreach (['delete_option', 'wp_unschedule_hook', 'delete_transient', 'delete_post_meta_by_key', 'get_role'] as $fn) {
+if (!function_exists('delete_option')) {
+    function delete_option($k)
+    {
+        unset($GLOBALS['t_options'][$k]);
+        return true;
+    }
+}
+foreach (['wp_unschedule_hook', 'delete_transient', 'delete_post_meta_by_key', 'get_role'] as $fn) {
     if (!function_exists($fn)) {
         eval('function ' . $fn . '() { return null; }');
     }

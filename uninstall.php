@@ -20,6 +20,8 @@ $bynli_connect_options = [
     'bynli_connect_inbound_backfill',
     'bynli_connect_inbound_notice',
     'bynli_connect_inbound_problem',
+    'bynli_connect_browser_key',
+    'bynli_connect_beacon_key',
 ];
 foreach ($bynli_connect_options as $bynli_connect_opt) {
     delete_option($bynli_connect_opt);

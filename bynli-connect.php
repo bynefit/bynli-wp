@@ -48,6 +48,7 @@ require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-woo.php';
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-inbound.php';
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-badge.php';
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-beacon.php';
+require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-browser-key.php';
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-plugin.php';
 
 add_action('plugins_loaded', ['Bynli_Connect_Plugin', 'instance']);

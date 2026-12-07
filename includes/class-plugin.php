@@ -35,6 +35,7 @@ class Bynli_Connect_Plugin {
         new Bynli_Connect_Blocks();
         new Bynli_Connect_Badge();
         new Bynli_Connect_Beacon();
+        new Bynli_Connect_Browser_Key();
 
         self::register_daily_hooks();
     }
@@ -59,6 +60,7 @@ class Bynli_Connect_Plugin {
         if ($ts) wp_unschedule_event($ts, 'bynli_connect_daily_report');
         wp_clear_scheduled_hook(Bynli_Connect_Badge::REFRESH_HOOK);
         wp_clear_scheduled_hook(Bynli_Connect_Beacon::REFRESH_HOOK);
+        wp_clear_scheduled_hook(Bynli_Connect_Browser_Key::HOOK);
         Bynli_Connect_Inbound::clear_schedules();
     }
 }
