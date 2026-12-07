@@ -18,6 +18,7 @@ foreach ([
     'delete_option' => 'function delete_option($k) { unset($GLOBALS["t_options"][$k]); return true; }',
     'wp_schedule_single_event' => 'function wp_schedule_single_event($t, $h) { $GLOBALS["bk_scheduled"][] = $h; return true; }',
     'wp_clear_scheduled_hook' => 'function wp_clear_scheduled_hook($h) { $GLOBALS["bk_cleared"][] = $h; return true; }',
+    'add_filter' => 'function add_filter($h, $cb, $p = 10, $a = 1) { return true; }',
     'wp_generate_uuid4' => 'function wp_generate_uuid4() { return "00000000-0000-4000-8000-" . str_pad((string) mt_rand(0, 999999999999), 12, "0", STR_PAD_LEFT); }',
     'wp_json_encode' => 'function wp_json_encode($v) { return json_encode($v); }',
     'is_wp_error' => 'function is_wp_error($v) { return false; }',
@@ -93,5 +94,46 @@ $out = $ws2->render_widget([]);
 t_true(strpos($out, 'data-key="' . $good . '"') !== false, 'widget without a key attribute uses the stored key');
 $out = $ws2->render_widget(['key' => 'bapi_pk_explicitkey123456']);
 t_true(strpos($out, 'data-key="bapi_pk_explicitkey123456"') !== false, 'an explicit key attribute wins over the stored key');
+
+t_eq(Bynli_Connect_Browser_Key::origin(), 'https://site.example', 'origin is scheme and host only');
+
+$GLOBALS['t_options']['bynli_connect_browser_key'] = ['key' => $good];
+$legacy = '<p>Hi</p><script src="https://bynefit.com/widget.v2.js" data-key="wk_0123456789abcdef01234567" data-mode="inline"></script>';
+$out = Bynli_Connect_Browser_Key::rewrite_legacy($legacy);
+t_true(strpos($out, 'data-key="' . $good . '"') !== false && strpos($out, 'wk_0123') === false, 'a pasted legacy widget snippet gets the site browser key');
+t_true(strpos($out, 'data-mode="inline"') !== false && strpos($out, '<p>Hi</p>') === 0, 'the rest of the snippet and the page is untouched');
+$v1 = '<script src="https://bynefit.com/widget.js" data-key=\'wk_0123456789abcdef01234567\'></script>';
+t_true(strpos(Bynli_Connect_Browser_Key::rewrite_legacy($v1), $good) !== false, 'the older widget.js snippet is rewritten too');
+$other = '<script src="https://evil.example/widget.js" data-key="wk_0123456789abcdef01234567"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($other), $other, 'a widget script from another host is never touched');
+$analytics = '<script src="https://bynefit.com/dash/assets/js/beacon.js" data-key="wk_0123456789abcdef01234567"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($analytics), $analytics, 'other Bynefit scripts are never touched');
+$modern = '<script src="https://bynefit.com/widget.v2.js" data-key="bapi_pk_alreadygood123456"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($modern), $modern, 'a snippet with a browser key already is left alone');
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy('plain text'), 'plain text', 'content without scripts is returned as is');
+
+$GLOBALS['t_options']['bynli_connect_browser_key'] = [];
+$before = count($GLOBALS['bk_scheduled']);
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($legacy), $legacy, 'with no key yet the snippet is left as it is');
+t_eq(count($GLOBALS['bk_scheduled']), $before + 1, 'and provisioning is requested');
+
+$GLOBALS['t_options']['bynli_connect_api_key'] = 'bynli_sh_' . str_repeat('a', 32);
+$GLOBALS['t_options']['bynli_connect_browser_key'] = ['key' => $good, 'at' => time() - 100];
+$n = $GLOBALS['bk_requests'];
+$GLOBALS['bk_response'] = ['code' => 200, 'body' => json_encode(['ok' => true, 'key' => 'bapi_pk_rotatedkey1234567', 'rotated' => true, 'origin_registered' => true, 'origin_error' => null])];
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n + 1, 'a key stored by 0.32.0 without an origin result is provisioned once more');
+t_eq(Bynli_Connect_Browser_Key::get(), 'bapi_pk_rotatedkey1234567', 'and replaced by the new key');
+t_eq($GLOBALS['t_options']['bynli_connect_browser_key']['origin_ok'], true, 'origin result stored');
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n + 1, 'and not asked again');
+
+$GLOBALS['t_options']['bynli_connect_browser_key'] = [];
+$GLOBALS['bk_response'] = ['code' => 200, 'body' => json_encode(['ok' => true, 'key' => $good, 'origin_registered' => false, 'origin_error' => 'limit'])];
+Bynli_Connect_Browser_Key::provision();
+t_eq([$GLOBALS['t_options']['bynli_connect_browser_key']['origin_ok'], $GLOBALS['t_options']['bynli_connect_browser_key']['origin_error']], [false, 'limit'], 'a refused origin is recorded with its reason, not retried in a loop');
+$n = $GLOBALS['bk_requests'];
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n, 'no repeat call while the origin is refused');
 
 $GLOBALS['t_options'] = [];
