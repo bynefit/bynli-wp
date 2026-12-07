@@ -4,7 +4,7 @@ Tags:              bynefit, tickets, support, shortcodes, integration
 Requires at least: 6.1
 Tested up to:      6.6
 Requires PHP:      7.4
-Stable tag:        0.33.0
+Stable tag:        0.33.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,6 +138,9 @@ Open a ticket from **Settings → Bynefit Tickets → Open new ticket**. It land
 
 == Upgrade Notice ==
 
+= 0.33.1 =
+Widget snippets that point at the old bynli.com address now load from bynefit.com, and donate buttons work on sites with no Bynefit-hosted site. A Bynefit widget shortcode no longer needs a key written in it.
+
 = 0.33.0 =
 Widget snippets you pasted into pages, including ones with a retired key, now work again, and your site is added to your Bynefit allowed sites for you. Settings, Bynefit Connect shows the widget key. Reload a page once after updating.
 
@@ -154,6 +157,11 @@ Cosmetic only — the Bynefit mark replaces a stand-in glyph in the admin topbar
 Some designs that publish today will be refused after this update. Publishing now checks icon size, alignment, embed ratio, events limit, overlay opacity, gallery gap, gallery columns and block position, and refuses values it used to accept and then quietly change. Most likely to affect you: a block set to span more columns than its section has. Nothing already published changes — you will see this the next time you save that page.
 
 == Changelog ==
+
+= 0.33.1 =
+* **Fixed:** A Bynefit widget script pasted into a page or widget that still loads from the old bynli.com address now loads from bynefit.com. Only Bynefit widget scripts are changed (#315)
+* **Fixed:** A `[bynli-donate]` button no longer shows a not-found page for an organization with no Bynefit-hosted site. It now passes this site's stored browser key (#316)
+* **Improved:** The widget shortcode text and picker now say the key is optional once the site has its own stored key (#316)
 
 = 0.33.0 =
 * **Fixed:** A Bynefit widget snippet pasted into a page, an HTML or Custom HTML block, a text widget or Elementor, that still uses a retired widget key now uses the key Bynefit made for your site, so it loads again. Only Bynefit widget scripts are changed. Sites not yet connected to Bynefit still need to connect first (#313)
