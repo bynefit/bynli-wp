@@ -361,6 +361,7 @@ class Bynli_Connect_Settings {
         if (!current_user_can('manage_options')) wp_die('Forbidden.', 403);
         check_admin_referer(self::NONCE_DISC);
         delete_option(self::OPTION_KEY);
+        Bynli_Connect_Browser_Key::forget();
         wp_safe_redirect(add_query_arg(
             ['page' => self::MENU_SLUG, 'section' => 'connection', 'disconnected' => '1'],
             admin_url('options-general.php')

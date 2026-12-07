@@ -203,6 +203,12 @@ class Bynli_Connect_Shortcodes {
 
         $key = trim((string) $a['key']);
         if (!preg_match('/^bapi_pk_[A-Za-z0-9_]{8,128}\z/', $key)) {
+            $key = Bynli_Connect_Browser_Key::get();
+            if ($key === '') {
+                Bynli_Connect_Browser_Key::request();
+            }
+        }
+        if ($key === '') {
             $note = '<!-- bynli-widget: a browser key (bapi_pk_) is required -->';
             if (current_user_can('manage_options')) {
                 $note .= '<p class="bcn-widget-notice">Bynefit widget: add key="bapi_pk_..." to the shortcode. Create a browser key in Bynefit under Dashboard &gt; Embeds. Only administrators see this message.</p>';

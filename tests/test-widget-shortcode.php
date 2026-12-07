@@ -15,6 +15,7 @@ foreach ($ws_stubs as $ws_name => $ws_src) {
 }
 
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-settings.php';
+require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-browser-key.php';
 require_once BYNLI_CONNECT_PLUGIN_DIR . 'includes/class-shortcodes.php';
 
 $ws = new Bynli_Connect_Shortcodes();
