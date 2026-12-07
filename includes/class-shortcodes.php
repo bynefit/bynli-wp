@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) { exit; }
  *                                         Fires a toast on page load
  *
  *   [bynli-widget key="bapi_pk_..." mode="float" position="bottom-right"]
- *                                         Bynefit widget (needs a browser key from Dashboard > Embeds)
+ *                                         Bynefit widget (key is optional; this site's stored key is used)
  *
  *   [bynli-events team="acme" limit="5" style="cards"]
  *                                         Read-only upcoming events for a team
@@ -319,6 +319,8 @@ class Bynli_Connect_Shortcodes {
         if ($a['cause_label']    !== '') $attrs .= ' data-cause-label="'    . esc_attr($a['cause_label'])    . '"';
         if ($a['label']          !== '') $attrs .= ' data-label="'          . esc_attr($a['label'])          . '"';
         if ((string)$a['modal']  === '1') $attrs .= ' data-modal="1"';
+        $browser_key = Bynli_Connect_Browser_Key::get();
+        if ($browser_key !== '') $attrs .= ' data-key="' . esc_attr($browser_key) . '"';
 
         return '<div' . $attrs . '></div>';
     }

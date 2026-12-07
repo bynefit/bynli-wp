@@ -94,6 +94,12 @@ $out = $ws2->render_widget([]);
 t_true(strpos($out, 'data-key="' . $good . '"') !== false, 'widget without a key attribute uses the stored key');
 $out = $ws2->render_widget(['key' => 'bapi_pk_explicitkey123456']);
 t_true(strpos($out, 'data-key="bapi_pk_explicitkey123456"') !== false, 'an explicit key attribute wins over the stored key');
+$out = $ws2->render_donate(['team' => 'acme']);
+t_true(strpos($out, 'data-key="' . $good . '"') !== false, 'donate carries the stored key so the donate page resolves the team');
+$GLOBALS['t_options']['bynli_connect_browser_key'] = [];
+$out = $ws2->render_donate(['team' => 'acme']);
+t_true(strpos($out, 'data-key') === false, 'donate without a stored key emits no key');
+$GLOBALS['t_options']['bynli_connect_browser_key'] = ['key' => $good];
 
 t_eq(Bynli_Connect_Browser_Key::origin(), 'https://site.example', 'origin is scheme and host only');
 

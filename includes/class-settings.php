@@ -972,10 +972,10 @@ class Bynli_Connect_Settings {
             ],
             'bynli-widget' => [
                 'label' => 'Widget', 'preview' => 'widget',
-                'desc'  => 'Bynefit widget (loads its own script). Needs a browser key from Dashboard > Embeds.',
-                'code'  => '[bynli-widget key="bapi_pk_..."]',
+                'desc'  => 'Bynefit widget (loads its own script). The key is optional: the stored browser key of this site is used when the shortcode has none.',
+                'code'  => '[bynli-widget]',
                 'attrs' => [
-                    ['key', 'Browser key (bapi_pk_) — required', '—'],
+                    ['key', 'Browser key (bapi_pk_) — optional, the stored key of this site is used', '—'],
                     ['mode', 'float · inline · resources', 'float'],
                     ['position', 'Corner placement (float)', 'bottom-right'],
                     ['accent', 'Accent color, e.g. #1d8a4e', '—'],
