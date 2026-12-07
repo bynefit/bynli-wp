@@ -85,9 +85,9 @@ Kinds: `info`, `success`, `error`, `warning`.
 
 = [bynli-widget] =
 
-The Bynefit widget. It needs a browser key (starts with `bapi_pk_`); create one in Bynefit under Dashboard > Embeds. Without a valid key the shortcode renders nothing, and administrators see a short notice.
+The Bynefit widget. The key is optional: a connected site stores its own browser key and uses it when the shortcode has none. A key you set in the shortcode (starts with `bapi_pk_`) still wins. On a site that is not connected, with no key, the shortcode renders nothing and administrators see a short notice.
 
-`[bynli-widget key="bapi_pk_..."]`
+`[bynli-widget]`
 
 Optional: `mode` (`float`, `inline`, `resources`), `position`, `target`, `accent`, `theme`, `locale`, `category`, `limit`. The old `team` and `label` attributes are still accepted and ignored.
 
