@@ -50,6 +50,11 @@ t_eq($S::resolve_api_base('http://localhost:8080', true), 'http://localhost:8080
 t_eq($S::resolve_api_base('http://localhost:8080', false), $default, 'dev http not honoured from option');
 t_eq($S::resolve_api_base('https://bynli.com.', false), $default, 'legacy host with trailing dot blocked');
 t_eq($S::resolve_api_base('https://www.bynli.com', true), $default, 'legacy www host blocked');
+t_eq($S::resolve_api_base('https://bynli.com', false), $default, 'saved legacy apex migrates to the default on read');
+t_eq($S::resolve_api_base('https://bynli.com/', false), $default, 'saved legacy apex with slash migrates to the default on read');
+t_eq($S::resolve_api_base('https://www.bynli.com', false), $default, 'saved legacy www migrates to the default on read');
+t_eq($S::resolve_api_base('HTTPS://BYNLI.COM:443/x', false), $default, 'saved legacy host in any case migrates to the default on read');
+t_eq($S::resolve_api_base('https://notbynli.com', false), 'https://notbynli.com', 'a look-alike host is not treated as legacy');
 
 t_eq(Bynli_Connect_Api::user_agent(), 'Bynli-Connect/9.9.9 WP/6.6', 'single user agent token');
 $ua_sites = [];
