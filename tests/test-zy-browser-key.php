@@ -151,4 +151,10 @@ t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($third), $third, 'another host is
 $link = '<a href="https://bynli.com/widget.v2.js">text</a>';
 t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($link), $link, 'links in page text are left alone');
 
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy('<script src="//bynli.com/widget.v2.js"></script>'), '<script src="https://bynefit.com/widget.v2.js"></script>', 'a protocol-relative old-host URL becomes an absolute one on the new host');
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy('<script src="https://bynli.com:8443/widget.js"></script>'), '<script src="https://bynefit.com/widget.js"></script>', 'an old-host port is not carried over to the new host');
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy('<script src="https://bynli.com/widget.v2.js?v=3#x"></script>'), '<script src="https://bynefit.com/widget.v2.js?v=3"></script>', 'the query string is kept and the fragment dropped');
+$ds = '<script data-src="https://bynli.com/widget.js" src="https://bynli.com/widget.js"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($ds), '<script data-src="https://bynli.com/widget.js" src="https://bynefit.com/widget.js"></script>', 'only the real src attribute is rewritten, not data-src');
+
 $GLOBALS['t_options'] = [];

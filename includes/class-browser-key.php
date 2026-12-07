@@ -125,20 +125,20 @@ class Bynli_Connect_Browser_Key {
         $key   = null;
         return preg_replace_callback('#<script\b[^>]*>#i', static function ($m) use ($hosts, $base, $host, &$key) {
             $tag = $m[0];
-            if (!preg_match('#\bsrc=(["\'])([^"\']*)\1#i', $tag, $src)) {
+            if (!preg_match('#(?<![\w-])src=(["\'])([^"\']*)\1#i', $tag, $src, PREG_OFFSET_CAPTURE)) {
                 return $tag;
             }
-            $u = wp_parse_url($src[2]);
+            $u = wp_parse_url($src[2][0]);
             $h = is_array($u) ? strtolower((string) ($u['host'] ?? '')) : '';
             if ($h === '' || !in_array($h, $hosts, true) || !preg_match(self::SCRIPT_PATH, (string) ($u['path'] ?? ''))) {
                 return $tag;
             }
             if (in_array($h, self::LEGACY_HOSTS, true) && $host !== '') {
                 $new = ($base['scheme'] ?? 'https') . '://' . $host . (isset($base['port']) ? ':' . $base['port'] : '');
-                $rest = substr($src[2], strpos($src[2], $u['host']) + strlen($u['host']));
-                $tag = str_replace($src[0], 'src=' . $src[1] . $new . $rest . $src[1], $tag);
+                $rest = ($u['path'] ?? '') . (isset($u['query']) ? '?' . $u['query'] : '');
+                $tag = substr_replace($tag, 'src=' . $src[1][0] . $new . $rest . $src[1][0], $src[0][1], strlen($src[0][0]));
             }
-            if (!preg_match('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', $tag)
+            if (!preg_match('#(?<![\w-])data-key=(["\'])wk_[A-Za-z0-9]+\1#i', $tag)
                 || !preg_match('#/widget(\.v2)?\.js\z#i', (string) ($u['path'] ?? ''))) {
                 return $tag;
             }
@@ -151,7 +151,7 @@ class Bynli_Connect_Browser_Key {
             if ($key === '') {
                 return $tag;
             }
-            return preg_replace('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', 'data-key="' . $key . '"', $tag, 1);
+            return preg_replace('#(?<![\w-])data-key=(["\'])wk_[A-Za-z0-9]+\1#i', 'data-key="' . $key . '"', $tag, 1);
         }, $html);
     }
 
