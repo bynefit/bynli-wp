@@ -14,6 +14,9 @@ class Bynli_Connect_Browser_Key {
     public function __construct() {
         add_action(self::HOOK, [__CLASS__, 'provision']);
         add_action('admin_post_' . self::RESET_ACTION, [__CLASS__, 'handle_reset']);
+        foreach (['the_content', 'widget_text', 'widget_block_content', 'elementor/frontend/the_content'] as $filter) {
+            add_filter($filter, [__CLASS__, 'rewrite_legacy'], 20);
+        }
     }
 
     private static function state(): array {
@@ -46,7 +49,7 @@ class Bynli_Connect_Browser_Key {
         $s['checked'] = time();
         update_option(self::OPTION, $s, false);
 
-        $res = Bynli_Connect_Api::post_v2(self::PATH, [], wp_generate_uuid4());
+        $res = Bynli_Connect_Api::post_v2(self::PATH, ['origin' => self::origin()], wp_generate_uuid4());
         $key = is_array($res['data'] ?? null) ? (string) ($res['data']['key'] ?? '') : '';
         if (empty($res['ok']) || !preg_match(self::KEY_PATTERN, $key)) {
             $s['fails'] = (int) ($s['fails'] ?? 0) + 1;
@@ -89,6 +92,72 @@ class Bynli_Connect_Browser_Key {
         self::request();
         wp_safe_redirect(wp_get_referer() ?: admin_url());
         exit;
+    }
+
+    public static function origin(): string {
+        $p = wp_parse_url(home_url());
+        if (!is_array($p) || empty($p['host'])) {
+            return '';
+        }
+        return ($p['scheme'] ?? 'https') . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '');
+    }
+
+    public static function rewrite_legacy($html) {
+        if (!is_string($html) || stripos($html, '<script') === false || strpos($html, 'wk_') === false) {
+            return $html;
+        }
+        $hosts = array_unique(array_filter([
+            strtolower((string) wp_parse_url(Bynli_Connect_Settings::api_base(), PHP_URL_HOST)),
+            'bynefit.com',
+            'bynli.com',
+        ]));
+        $key = null;
+        return preg_replace_callback('#<script\b[^>]*>#i', static function ($m) use ($hosts, &$key) {
+            $tag = $m[0];
+            if (!preg_match('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', $tag)
+                || !preg_match('#\bsrc=(["\'])([^"\']*)\1#i', $tag, $src)) {
+                return $tag;
+            }
+            $u = wp_parse_url($src[2]);
+            if (!is_array($u) || !in_array(strtolower((string) ($u['host'] ?? '')), $hosts, true)
+                || !preg_match('#/widget(\.v2)?\.js\z#i', (string) ($u['path'] ?? ''))) {
+                return $tag;
+            }
+            if ($key === null) {
+                $key = self::get();
+                if ($key === '') {
+                    self::request();
+                }
+            }
+            if ($key === '') {
+                return $tag;
+            }
+            return preg_replace('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', 'data-key="' . $key . '"', $tag, 1);
+        }, $html);
+    }
+
+    public static function render_card(): void {
+        $key = self::get();
+        ?>
+        <section class="bcn-card" id="bcn-browser-key">
+            <div class="bcn-card-head">
+                <h2>Widget browser key</h2>
+                <span class="bcn-card-sub">Used by every Bynefit widget on this site</span>
+            </div>
+            <div class="bcn-card-body">
+                <?php if ($key !== '') : ?>
+                    <p>Bynefit made this key for this site and the plugin uses it for <code>[bynli-widget]</code> and for any widget snippet on your pages. You do not need to paste it anywhere. It is a public browser key, safe to appear in page source.</p>
+                    <p><code class="bcn-key"><?php echo esc_html($key); ?></code>
+                        <button type="button" class="bcn-btn ghost sm bcn-copy" data-text="<?php echo esc_attr($key); ?>">Copy</button></p>
+                <?php elseif (Bynli_Connect_Settings::key() === '') : ?>
+                    <p>Connect this site to Bynefit above and a widget key is created for it automatically.</p>
+                <?php else : ?>
+                    <p>No key yet. It is created the first time a widget loads on this site, or you can create it now.</p>
+                <?php endif; ?>
+                <p><a class="bcn-btn ghost sm" href="<?php echo esc_url(self::reset_url()); ?>"><?php echo $key !== '' ? 'Create a new key' : 'Create key now'; ?></a></p>
+            </div>
+        </section>
+        <?php
     }
 
     public static function forget(): void {

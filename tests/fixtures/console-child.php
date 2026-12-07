@@ -64,7 +64,7 @@ function wp_get_environment_type() { return 'production'; }
 function wp_date($f, $t = null) { return date($f, $t ?: time()); }
 function number_format_i18n($n) { return number_format($n); }
 
-foreach (['class-signer', 'class-settings', 'class-api', 'class-reporter', 'class-updater', 'class-release-signature', 'class-visibility', 'class-client-mode', 'class-control-plane', 'class-inbound', 'class-products', 'class-blocks', 'class-emitter', 'class-publish-contract', 'class-tickets', 'class-woo', 'class-badge', 'class-beacon'] as $c) {
+foreach (['class-signer', 'class-settings', 'class-api', 'class-reporter', 'class-updater', 'class-release-signature', 'class-visibility', 'class-client-mode', 'class-control-plane', 'class-inbound', 'class-products', 'class-blocks', 'class-emitter', 'class-publish-contract', 'class-tickets', 'class-woo', 'class-badge', 'class-beacon', 'class-browser-key'] as $c) {
     if (is_file($root . "includes/$c.php")) {
         require_once $root . "includes/$c.php";
     }
