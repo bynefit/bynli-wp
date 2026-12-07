@@ -14,7 +14,7 @@ class Bynli_Connect_Browser_Key {
     public function __construct() {
         add_action(self::HOOK, [__CLASS__, 'provision']);
         add_action('admin_post_' . self::RESET_ACTION, [__CLASS__, 'handle_reset']);
-        foreach (['the_content', 'widget_text', 'widget_block_content', 'elementor/frontend/the_content'] as $filter) {
+        foreach (['the_content', 'widget_text', 'widget_custom_html_content', 'widget_block_content', 'elementor/frontend/the_content'] as $filter) {
             add_filter($filter, [__CLASS__, 'rewrite_legacy'], 20);
         }
     }
@@ -29,8 +29,12 @@ class Bynli_Connect_Browser_Key {
         return preg_match(self::KEY_PATTERN, $key) ? $key : '';
     }
 
+    private static function current(): bool {
+        return self::get() !== '' && array_key_exists('origin_ok', self::state());
+    }
+
     public static function request(): void {
-        if (self::get() !== '' || Bynli_Connect_Settings::key() === '' || wp_next_scheduled(self::HOOK)) {
+        if (self::current() || Bynli_Connect_Settings::key() === '' || wp_next_scheduled(self::HOOK)) {
             return;
         }
         $s    = self::state();
@@ -42,7 +46,7 @@ class Bynli_Connect_Browser_Key {
     }
 
     public static function provision(): void {
-        if (self::get() !== '' || Bynli_Connect_Settings::key() === '') {
+        if (self::current() || Bynli_Connect_Settings::key() === '') {
             return;
         }
         $s = self::state();
@@ -57,7 +61,12 @@ class Bynli_Connect_Browser_Key {
             error_log('[Bynli Connect] browser key: ' . (string) ($res['message'] ?? ($res['error'] ?? 'failed')));
             return;
         }
-        update_option(self::OPTION, ['key' => $key, 'at' => time()], false);
+        update_option(self::OPTION, [
+            'key'       => $key,
+            'at'        => time(),
+            'origin_ok' => !empty($res['data']['origin_registered']),
+            'origin_error' => isset($res['data']['origin_error']) ? substr(preg_replace('/[^a-z_]/', '', (string) $res['data']['origin_error']), 0, 32) : '',
+        ], false);
         self::purge_caches();
     }
 
@@ -147,6 +156,9 @@ class Bynli_Connect_Browser_Key {
             <div class="bcn-card-body">
                 <?php if ($key !== '') : ?>
                     <p>Bynefit made this key for this site and the plugin uses it for <code>[bynli-widget]</code> and for any widget snippet on your pages. You do not need to paste it anywhere. It is a public browser key, safe to appear in page source.</p>
+                    <?php if (empty(self::state()['origin_ok'])) : ?>
+                        <p class="bcn-note">This site's address could not be added to your Bynefit allowed sites<?php echo !empty(self::state()['origin_error']) ? ' (' . esc_html(self::state()['origin_error']) . ')' : ''; ?>, so the widget may not load here yet. Add it in Bynefit under Dashboard &gt; Embeds.</p>
+                    <?php endif; ?>
                     <p><code class="bcn-key"><?php echo esc_html($key); ?></code>
                         <button type="button" class="bcn-btn ghost sm bcn-copy" data-text="<?php echo esc_attr($key); ?>">Copy</button></p>
                 <?php elseif (Bynli_Connect_Settings::key() === '') : ?>

@@ -117,4 +117,23 @@ $before = count($GLOBALS['bk_scheduled']);
 t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($legacy), $legacy, 'with no key yet the snippet is left as it is');
 t_eq(count($GLOBALS['bk_scheduled']), $before + 1, 'and provisioning is requested');
 
+$GLOBALS['t_options']['bynli_connect_api_key'] = 'bynli_sh_' . str_repeat('a', 32);
+$GLOBALS['t_options']['bynli_connect_browser_key'] = ['key' => $good, 'at' => time() - 100];
+$n = $GLOBALS['bk_requests'];
+$GLOBALS['bk_response'] = ['code' => 200, 'body' => json_encode(['ok' => true, 'key' => 'bapi_pk_rotatedkey1234567', 'rotated' => true, 'origin_registered' => true, 'origin_error' => null])];
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n + 1, 'a key stored by 0.32.0 without an origin result is provisioned once more');
+t_eq(Bynli_Connect_Browser_Key::get(), 'bapi_pk_rotatedkey1234567', 'and replaced by the new key');
+t_eq($GLOBALS['t_options']['bynli_connect_browser_key']['origin_ok'], true, 'origin result stored');
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n + 1, 'and not asked again');
+
+$GLOBALS['t_options']['bynli_connect_browser_key'] = [];
+$GLOBALS['bk_response'] = ['code' => 200, 'body' => json_encode(['ok' => true, 'key' => $good, 'origin_registered' => false, 'origin_error' => 'limit'])];
+Bynli_Connect_Browser_Key::provision();
+t_eq([$GLOBALS['t_options']['bynli_connect_browser_key']['origin_ok'], $GLOBALS['t_options']['bynli_connect_browser_key']['origin_error']], [false, 'limit'], 'a refused origin is recorded with its reason, not retried in a loop');
+$n = $GLOBALS['bk_requests'];
+Bynli_Connect_Browser_Key::provision();
+t_eq($GLOBALS['bk_requests'], $n, 'no repeat call while the origin is refused');
+
 $GLOBALS['t_options'] = [];
