@@ -155,7 +155,8 @@ Some designs that publish today will be refused after this update. Publishing no
 = 0.32.0 =
 * **Fixed:** `[bynli-widget]` shortcodes written before 0.30.0 have no browser key and stopped showing. The plugin now asks Bynefit for a key for your site, stores it, and uses it when a shortcode has none. A key you put in the shortcode still wins. Cached pages are cleared when the key arrives on WP Rocket, LiteSpeed, W3 Total Cache and WP Super Cache; on other caches, clear the cache once. Sites not yet connected to Bynefit still need to connect first (#310)
 * **Improved:** For administrators, the widget notice now says when a key is being created and offers a Create a new browser key link (#310)
-* **Improved:** Disconnecting or deleting the plugin now also removes the stored browser key and the saved beacon key (#310)
+* **Improved:** Disconnecting now removes the stored browser key, and deleting the plugin also removes it and the saved beacon key (#310)
+
 = 0.31.0 =
 * **Includes everything from 0.28.0, 0.29.0 and 0.30.0.** Those versions were not sent to sites as updates of their own, so if your site is on 0.27.0 or earlier, this one update brings you all of them. Their entries are below. One of them changes how an existing shortcode works: `[bynli-widget]` now needs a browser key (see 0.30.0).
 * **Added:** A Bynefit Hero block for pages published from Bynefit Sites: a heading with an optional eyebrow line, supporting text and up to two buttons, over an optional background image or video. Text stays readable over the picture.
