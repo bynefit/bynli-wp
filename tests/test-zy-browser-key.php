@@ -18,9 +18,10 @@ foreach ([
     'delete_option' => 'function delete_option($k) { unset($GLOBALS["t_options"][$k]); return true; }',
     'wp_schedule_single_event' => 'function wp_schedule_single_event($t, $h) { $GLOBALS["bk_scheduled"][] = $h; return true; }',
     'wp_clear_scheduled_hook' => 'function wp_clear_scheduled_hook($h) { $GLOBALS["bk_cleared"][] = $h; return true; }',
+    'wp_generate_uuid4' => 'function wp_generate_uuid4() { return "00000000-0000-4000-8000-" . str_pad((string) mt_rand(0, 999999999999), 12, "0", STR_PAD_LEFT); }',
     'wp_json_encode' => 'function wp_json_encode($v) { return json_encode($v); }',
     'is_wp_error' => 'function is_wp_error($v) { return false; }',
-    'wp_remote_post' => 'function wp_remote_post($u, $a) { $GLOBALS["bk_requests"]++; $GLOBALS["bk_last"] = [$u, $a]; return $GLOBALS["bk_response"]; }',
+    'wp_remote_request' => 'function wp_remote_request($u, $a) { $GLOBALS["bk_requests"]++; $GLOBALS["bk_last"] = [$u, $a]; return $GLOBALS["bk_response"]; }',
     'wp_remote_retrieve_response_code' => 'function wp_remote_retrieve_response_code($r) { return $r["code"]; }',
     'wp_remote_retrieve_body' => 'function wp_remote_retrieve_body($r) { return $r["body"]; }',
 ] as $bk_name => $bk_src) {
@@ -69,6 +70,7 @@ Bynli_Connect_Browser_Key::provision();
 t_eq(Bynli_Connect_Browser_Key::get(), $good, 'good response stores the key');
 t_true(substr($GLOBALS['bk_last'][0], -strlen('/api/site-host/browser-key')) === '/api/site-host/browser-key', 'posts to the browser-key route');
 t_true(isset($GLOBALS['bk_last'][1]['headers']['X-Bynli-Signature']), 'request is signed');
+t_true(!empty($GLOBALS['bk_last'][1]['headers']['X-Bynli-Idempotency-Key']), 'request carries an idempotency key so it cannot be replayed');
 
 $before = $GLOBALS['bk_requests'];
 Bynli_Connect_Browser_Key::provision();

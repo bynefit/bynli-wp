@@ -6,6 +6,8 @@ $ws_stubs = [
     'add_shortcode' => 'function add_shortcode($t, $cb) {}',
     'add_action' => 'function add_action($h, $cb, $p = 10, $a = 1) { return true; }',
     'shortcode_atts' => 'function shortcode_atts($d, $a, $t = "") { return array_merge($d, array_intersect_key($a, $d)); }',
+    'wp_nonce_url' => 'function wp_nonce_url($u, $a = -1) { return $u . "&_wpnonce=n"; }',
+    'admin_url' => 'function admin_url($p = "") { return "https://site.example/wp-admin/" . $p; }',
     'current_user_can' => 'function current_user_can($c) { return !empty($GLOBALS["ws_admin"]); }',
 ];
 foreach ($ws_stubs as $ws_name => $ws_src) {

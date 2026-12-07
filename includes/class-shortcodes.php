@@ -211,7 +211,11 @@ class Bynli_Connect_Shortcodes {
         if ($key === '') {
             $note = '<!-- bynli-widget: a browser key (bapi_pk_) is required -->';
             if (current_user_can('manage_options')) {
-                $note .= '<p class="bcn-widget-notice">Bynefit widget: add key="bapi_pk_..." to the shortcode. Create a browser key in Bynefit under Dashboard &gt; Embeds. Only administrators see this message.</p>';
+                if (Bynli_Connect_Browser_Key::pending()) {
+                    $note .= '<p class="bcn-widget-notice">Bynefit widget: a browser key is being created for this site and the widget will appear once it is ready. Reload in a minute. Only administrators see this message.</p>';
+                } else {
+                    $note .= '<p class="bcn-widget-notice">Bynefit widget: add key="bapi_pk_..." to the shortcode (create a browser key in Bynefit under Dashboard &gt; Embeds), or connect this site under Settings &gt; Bynefit Connect. <a href="' . esc_url(Bynli_Connect_Browser_Key::reset_url()) . '">Create a new browser key</a>. Only administrators see this message.</p>';
+                }
             }
             return $note;
         }
