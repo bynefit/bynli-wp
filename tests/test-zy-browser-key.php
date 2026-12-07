@@ -136,4 +136,19 @@ $n = $GLOBALS['bk_requests'];
 Bynli_Connect_Browser_Key::provision();
 t_eq($GLOBALS['bk_requests'], $n, 'no repeat call while the origin is refused');
 
+$GLOBALS['t_options']['bynli_connect_browser_key'] = ['key' => $good, 'origin_ok' => true];
+$old = '<script src="https://bynli.com/widget.v2.js" data-key="bapi_pk_alreadygood123456" data-mode="inline"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($old), '<script src="https://bynefit.com/widget.v2.js" data-key="bapi_pk_alreadygood123456" data-mode="inline"></script>', 'a widget snippet that points at bynli.com now points at bynefit.com');
+$www = "<script src='https://www.bynli.com/embed/v1/bynli.js'></script>";
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($www), "<script src='https://bynefit.com/embed/v1/bynli.js'></script>", 'the runtime loader on the old host moves too, whatever the quotes');
+$both = '<script src="https://bynli.com/widget.js" data-key="wk_0123456789abcdef01234567"></script>';
+$o = Bynli_Connect_Browser_Key::rewrite_legacy($both);
+t_true(strpos($o, 'https://bynefit.com/widget.js') !== false && strpos($o, 'data-key="' . $good . '"') !== false, 'an old host and a retired key are both fixed in one tag');
+$mine = '<script src="https://bynli.com/other-lib.js"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($mine), $mine, 'a script on the old host that is not a Bynefit widget file is left alone');
+$third = '<script src="https://cdn.example/bynli.com/widget.v2.js"></script>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($third), $third, 'another host is never touched');
+$link = '<a href="https://bynli.com/widget.v2.js">text</a>';
+t_eq(Bynli_Connect_Browser_Key::rewrite_legacy($link), $link, 'links in page text are left alone');
+
 $GLOBALS['t_options'] = [];

@@ -111,24 +111,34 @@ class Bynli_Connect_Browser_Key {
         return ($p['scheme'] ?? 'https') . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '');
     }
 
+    private const LEGACY_HOSTS = ['bynli.com', 'www.bynli.com'];
+    private const SCRIPT_PATH  = '#/(widget(\.v2)?\.js|embed/v1/[A-Za-z0-9._-]+\.js|sites/bynli\.js)\z#i';
+
     public static function rewrite_legacy($html) {
-        if (!is_string($html) || stripos($html, '<script') === false || strpos($html, 'wk_') === false) {
+        if (!is_string($html) || stripos($html, '<script') === false
+            || (strpos($html, 'wk_') === false && stripos($html, 'bynli.com') === false)) {
             return $html;
         }
-        $hosts = array_unique(array_filter([
-            strtolower((string) wp_parse_url(Bynli_Connect_Settings::api_base(), PHP_URL_HOST)),
-            'bynefit.com',
-            'bynli.com',
-        ]));
-        $key = null;
-        return preg_replace_callback('#<script\b[^>]*>#i', static function ($m) use ($hosts, &$key) {
+        $base  = wp_parse_url(Bynli_Connect_Settings::api_base());
+        $host  = strtolower((string) ($base['host'] ?? ''));
+        $hosts = array_unique(array_filter([$host, 'bynefit.com', 'www.bynefit.com', 'bynli.com', 'www.bynli.com']));
+        $key   = null;
+        return preg_replace_callback('#<script\b[^>]*>#i', static function ($m) use ($hosts, $base, $host, &$key) {
             $tag = $m[0];
-            if (!preg_match('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', $tag)
-                || !preg_match('#\bsrc=(["\'])([^"\']*)\1#i', $tag, $src)) {
+            if (!preg_match('#\bsrc=(["\'])([^"\']*)\1#i', $tag, $src)) {
                 return $tag;
             }
             $u = wp_parse_url($src[2]);
-            if (!is_array($u) || !in_array(strtolower((string) ($u['host'] ?? '')), $hosts, true)
+            $h = is_array($u) ? strtolower((string) ($u['host'] ?? '')) : '';
+            if ($h === '' || !in_array($h, $hosts, true) || !preg_match(self::SCRIPT_PATH, (string) ($u['path'] ?? ''))) {
+                return $tag;
+            }
+            if (in_array($h, self::LEGACY_HOSTS, true) && $host !== '') {
+                $new = ($base['scheme'] ?? 'https') . '://' . $host . (isset($base['port']) ? ':' . $base['port'] : '');
+                $rest = substr($src[2], strpos($src[2], $u['host']) + strlen($u['host']));
+                $tag = str_replace($src[0], 'src=' . $src[1] . $new . $rest . $src[1], $tag);
+            }
+            if (!preg_match('#\bdata-key=(["\'])wk_[A-Za-z0-9]+\1#i', $tag)
                 || !preg_match('#/widget(\.v2)?\.js\z#i', (string) ($u['path'] ?? ''))) {
                 return $tag;
             }
