@@ -2,6 +2,10 @@ name: PHP Lint
 
 on:
   pull_request:
+    paths:
+      - '**.php'
+      - 'readme.txt'
+      - '.github/workflows/php-lint.yml'
   push:
     branches: [main]
 
